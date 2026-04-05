@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI 키워드 조합 및 검색 최적화 도구</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* 전문가용 밝은 테마 B2B SaaS */
+            --primary: #2563EB;
+            --primary-hover: #1D4ED8;
+            --bg: #F8FAFC;
+            --surface: #FFFFFF;
+            --text-main: #0F172A;
+            --text-muted: #64748B;
+            --border: #E2E8F0;
+            --table-header: #F1F5F9;
+            --table-hover: #F8FAFC;
+            --badge-1: #EFF6FF;
+            --badge-1-text: #2563EB;
+            --badge-2: #F0FDF4;
+            --badge-2-text: #16A34A;
+            --badge-3: #FFFBEB;
+            --badge-3-text: #D97706;
+            --badge-highlight: #FEF2F2;
+            --badge-highlight-text: #DC2626;
+            --input-bg: #FFFFFF;
+            --input-border: #CBD5E1;
+        }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg);
+            color: var(--text-main);
+            padding: 2.5rem 1rem;
+            line-height: 1.5;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background-color: var(--surface);
+            padding: 2.5rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+            border: 1px solid var(--border);
+        }
+        .header {
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 1.5rem;
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+        .header h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            letter-spacing: -0.025em;
+            color: #0F172A;
+        }
+        .header h1 span {
+            color: var(--primary);
+            font-weight: 600;
+            font-size: 1.1rem;
+            vertical-align: middle;
+            margin-left: 0.5rem;
+            padding: 0.2rem 0.5rem;
+            background: #EFF6FF;
+            border-radius: 6px;
+        }
+        .header p {
+            color: var(--text-muted);
+            font-size: 1rem;
+        }
+        .flex-container {
+            display: flex;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        @media (max-width: 768px) {
+            .flex-container {
+                flex-direction: column;
+            }
+        }
+        .input-group {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background-color: #F8FAFC;
+            padding: 1.5rem;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+        }
+        .input-group label {
+            font-weight: 600;
+            margin-bottom: 1rem;
+            font-size: 1rem;
+            color: var(--text-main);
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 0.5rem;
+        }
+        .region-inputs {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+        .region-inputs input, .input-group textarea {
+            width: 100%;
+            padding: 0.875rem;
+            border: 1px solid var(--input-border);
+            border-radius: 6px;
+            background-color: var(--input-bg);
+            color: var(--text-main);
+            font-family: inherit;
+            font-size: 0.95rem;
+            outline: none;
+            transition: all 0.2s;
+        }
+        .input-group textarea {
+            height: 160px;
+            resize: vertical;
+            line-height: 1.6;
+        }
+        .region-inputs input:focus, .input-group textarea:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+        }
+        .region-inputs input::placeholder, .input-group textarea::placeholder {
+            color: #94A3B8;
+        }
+        .help-text {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-top: 0.75rem;
+        }
+        .ref-data {
+            background-color: #F1F5F9;
+            padding: 1.25rem 1.5rem;
+            border-radius: 8px;
+            margin-bottom: 2rem;
+            font-size: 0.875rem;
+            border: 1px solid var(--border);
+            color: #475569;
+            line-height: 1.7;
+        }
+        .ref-data strong {
+            color: #0F172A;
+            font-size: 0.95rem;
+            display: block;
+            margin-bottom: 0.5rem;
+        }
+        .ref-data .highlight-info {
+            margin-top: 0.75rem;
+            padding-top: 0.75rem;
+            border-top: 1px dashed var(--border);
+            color: #EF4444;
+            font-weight: 500;
+        }
+        .actions {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 2rem;
+        }
+        button {
+            padding: 0.875rem 2rem;
+            font-size: 1rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+            box-shadow: 0 4px 6px -1px rgba(37, 99, 235, 0.2);
+        }
+        .btn-primary:hover {
+            background-color: var(--primary-hover);
+        }
+        .btn-secondary {
+            background-color: #FFFFFF;
+            color: var(--text-main);
+            border: 1px solid var(--input-border);
+            padding: 0.5rem 1rem;
+            font-size: 0.9rem;
+            box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+        }
+        .btn-secondary:hover {
+            background-color: #F8FAFC;
+        }
+        .results-section {
+            display: none;
+            border-top: 1px solid var(--border);
+            padding-top: 2rem;
+            animation: fadeIn 0.4s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+        .results-header h2 {
+            font-size: 1.25rem;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .table-container {
+            max-height: 800px;
+            overflow-y: auto;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: var(--surface);
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 0.95rem;
+        }
+        thead {
+            position: sticky;
+            top: 0;
+            background-color: var(--table-header);
+            z-index: 10;
+        }
+        th, td {
+            padding: 0.875rem 1.25rem;
+            border-bottom: 1px solid var(--border);
+        }
+        th {
+            font-weight: 600;
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        tbody tr {
+            transition: background-color 0.15s;
+        }
+        tbody tr:hover {
+            background-color: var(--table-hover);
+        }
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+        .td-rank {
+            width: 80px;
+            text-align: center;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+        .rank-top {
+            color: #D97706;
+        }
+        .td-type {
+            width: 250px;
+        }
+        .type-badge {
+            display: inline-block;
+            padding: 0.25rem 0.6rem;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        .badge-t1 { background-color: var(--badge-1); color: var(--badge-1-text); }
+        .badge-t2 { background-color: var(--badge-2); color: var(--badge-2-text); }
+        .badge-t3 { background-color: var(--badge-3); color: var(--badge-3-text); }
+        .highlight-word {
+            background-color: var(--badge-highlight);
+            color: var(--badge-highlight-text);
+            padding: 0.1rem 0.3rem;
+            border-radius: 4px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            display: inline-block;
+            line-height: 1;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏢 로봇청소기 키워드 최적화 툴 <span>PRO</span></h1>
+            <p>전문가용 B2B 데이터셋 기반 대량 추출 및 검색 수이 높은 키워드 정렬 알고리즘 적용 완료 모델</p>
+        </div>
+
+        <div class="ref-data">
+            <strong>[내부 데이터베이스 고정 조합]</strong>
+            • 타겟공간: 물류센터, 스마트팩토리, 대형창고, 지식산업센터, 병원, 쇼핑몰, 아파트주차장<br>
+            • 바닥/환경문제: 에폭시 분진, 지게차 타이어 자국, 기름때 제거, 찌든때 세척, 야간무인청소<br>
+            • 핵심 명사: 산업용 로봇청소기, 자율주행 청소차, 무인 바닥청소기, 상업용 청소로봇<br>
+            • 도입 방식: 렌탈, 구독 가격, 무료 PoC 시연, ROI 분석<br>
+            • 서비스 명사: 로봇청소대행, 스마트 미화 용역, 건물 위생관리 대행
+            <div class="highlight-info">
+                ※ 정렬 알고리즘: '물류센터', '공장', '에폭시', '렌탈' 단어가 포함된 조합은 가중치를 받아 최상단 랭킹을 차지합니다.
+            </div>
+        </div>
+
+        <div class="flex-container">
+            <!-- 지역 입력 (독립된 3개의 input 적용) -->
+            <div class="input-group">
+                <label>1. 지역 입력</label>
+                <div class="region-inputs">
+                    <input type="text" id="inputRegion1" placeholder="지역 1 (예: 서울)">
+                    <input type="text" id="inputRegion2" placeholder="지역 2 (예: 하남)">
+                    <input type="text" id="inputRegion3" placeholder="지역 3 (예: 경기 광주)">
+                </div>
+                <div class="help-text">마케팅 타겟 지역을 최대 3군데까지 나누어 입력하세요. (빈칸은 무시됩니다)</div>
+            </div>
+            
+            <!-- 제품 리스트 (여러 개 멀티라인 적용) -->
+            <div class="input-group">
+                <label for="inputProduct">2. 제품명 리스트</label>
+                <textarea id="inputProduct" placeholder="예시:&#10;가우시움 Phantas&#10;Scrubber 75&#10;Beetle"></textarea>
+                <div class="help-text">줄바꿈(엔터키)으로 취급 제품들을 전부 입력하세요.</div>
+            </div>
+        </div>
+
+        <div class="actions">
+            <button class="btn-primary" onclick="generateKeywords()">
+                <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                최적화 키워드 자동 생성
+            </button>
+        </div>
+
+        <div class="results-section" id="resultsSection" style="display: none;">
+            <div class="results-header">
+                <h2>📊 추출 결과 <span id="resultCount" style="font-size:1rem; font-weight:normal; color:var(--text-muted); margin-left:0.5rem;">(0개 생성됨)</span></h2>
+                <button class="btn-secondary" onclick="downloadCSV()">
+                    <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                    CSV 다운로드
+                </button>
+            </div>
+            
+            <!-- 페이지네이션 없이 수백~수천 개 전부를 한 화면에 렌더링하기 위한 컨테이너 (스크롤 포함) -->
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th class="td-rank">순위</th>
+                            <th>키워드</th>
+                            <th class="td-type">조합 유형</th>
+                        </tr>
+                    </thead>
+                    <tbody id="resultsBody">
+                        <!-- JS generated content -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const A_SPACE = ["물류센터", "스마트팩토리", "대형창고", "지식산업센터", "병원", "쇼핑몰", "아파트주차장"];
+        const B_PROB = ["에폭시 분진", "지게차 타이어 자국", "기름때 제거", "찌든때 세척", "야간무인청소"];
+        const C_NOUN = ["산업용 로봇청소기", "자율주행 청소차", "무인 바닥청소기", "상업용 청소로봇"];
+        const D_INTRO = ["렌탈", "구독 가격", "무료 PoC 시연", "ROI 분석"];
+        const E_SERV = ["로봇청소대행", "스마트 미화 용역", "건물 위생관리 대행"];
+        
+        // 보조금을 제외한 핵심 가중치 단어
+        const HIGH_VALUE_WORDS = ["물류센터", "공장", "에폭시", "렌탈"];
+
+        let sortedResults = [];
+
+        // 3개의 독립된 input 영역에서 공백 제외 구하기
+        function getRegions() {
+            const r1 = document.getElementById('inputRegion1').value.trim();
+            const r2 = document.getElementById('inputRegion2').value.trim();
+            const r3 = document.getElementById('inputRegion3').value.trim();
+            return [r1, r2, r3].filter(r => r !== '');
+        }
+
+        // 텍스트 영역에서 엔터 기준 줄바꿈 분리
+        function getProducts() {
+            const val = document.getElementById('inputProduct').value;
+            return val.split('\n').map(item => item.trim()).filter(item => item !== '');
+        }
+
+        // HTML 렌더링 시 고가치 단어 백그라운드 색상 입히기
+        function highlightKeywords(keyword) {
+            let highlighted = keyword;
+            HIGH_VALUE_WORDS.forEach(word => {
+                if (highlighted.includes(word)) {
+                    const regex = new RegExp(`(${word})`, 'g');
+                    highlighted = highlighted.replace(regex, `<span class="highlight-word">$1</span>`);
+                }
+            });
+            return highlighted;
+        }
+
+        // 정렬을 위한 점수 계산
+        function getScore(keyword, typeGroup) {
+            let score = 0;
+            if (typeGroup === 1) score += 3000;
+            else if (typeGroup === 2) score += 2000;
+            else if (typeGroup === 3) score += 1000;
+
+            let highValueMatchCount = 0;
+            HIGH_VALUE_WORDS.forEach(word => {
+                if (keyword.includes(word)) {
+                    highValueMatchCount++;
+                }
+            });
+            // 우선순위를 완전히 압도할 수 있도록 고가치 단어 곱 10000점 부과
+            score += (highValueMatchCount * 10000);
+            return score;
+        }
+
+        // 메인 로직 구동
+        function generateKeywords() {
+            const regions = getRegions();
+            const products = getProducts();
+
+            if (products.length === 0) {
+                alert('제품명 리스트를 최소 1개 이상 입력해주세요.');
+                return;
+            }
+
+            const results = [];
+
+            // 1순위: [지역] + [타겟공간] + [제품명] + [도입 방식]
+            if (regions.length > 0) {
+                regions.forEach(region => {
+                    A_SPACE.forEach(space => {
+                        products.forEach(product => {
+                            D_INTRO.forEach(intro => {
+                                const kw = `${region} ${space} ${product} ${intro}`;
+                                results.push({
+                                    keyword: kw,
+                                    typeName: "1순위: 지역+공간+제품+방식",
+                                    typeGroup: 1,
+                                    typeClass: "badge-t1",
+                                    score: getScore(kw, 1)
+                                });
+                            });
+                        });
+                    });
+                });
+            }
+
+            // 2순위: [지역] + [바닥 문제] + [핵심 명사] + [도입 방식]
+            if (regions.length > 0) {
+                regions.forEach(region => {
+                    B_PROB.forEach(prob => {
+                        C_NOUN.forEach(noun => {
+                            D_INTRO.forEach(intro => {
+                                const kw = `${region} ${prob} ${noun} ${intro}`;
+                                results.push({
+                                    keyword: kw,
+                                    typeName: "2순위: 지역+문제+명사+방식",
+                                    typeGroup: 2,
+                                    typeClass: "badge-t2",
+                                    score: getScore(kw, 2)
+                                });
+                            });
+                        });
+                    });
+                });
+            }
+
+            // 3순위: [타겟공간] + [제품명] + [서비스 명사]
+            // 이건 지역 유무 상관없이 공통적으로 발생함
+            A_SPACE.forEach(space => {
+                products.forEach(product => {
+                    E_SERV.forEach(serv => {
+                        const kw = `${space} ${product} ${serv}`;
+                        results.push({
+                            keyword: kw,
+                            typeName: "3순위: 공간+제품+서비스",
+                            typeGroup: 3,
+                            typeClass: "badge-t3",
+                            score: getScore(kw, 3)
+                        });
+                    });
+                });
+            });
+
+            if (results.length === 0) {
+                alert('생성할 조합이 없습니다. 입력을 다시 확인해주세요.');
+                return;
+            }
+
+            // 조회수 및 고가치 단어 기반의 정렬 진행 (내림차순)
+            results.sort((a, b) => {
+                if (b.score !== a.score) return b.score - a.score;
+                return a.keyword.localeCompare(b.keyword);
+            });
+
+            sortedResults = results;
+            renderTable();
+        }
+
+        function renderTable() {
+            const section = document.getElementById('resultsSection');
+            const tbody = document.getElementById('resultsBody');
+            
+            section.style.display = 'block';
+            document.getElementById('resultCount').textContent = `(총 ${sortedResults.length.toLocaleString()}개 생성됨)`;
+
+            let html = '';
+            // 페이징 없이 전체 출력 강제
+            for (let i = 0; i < sortedResults.length; i++) {
+                const item = sortedResults[i];
+                // 최상위권 혹은 가중치 받은 셀은 금색상(rank-top) 유지
+                const rankClass = (i < 5 || item.score >= 10000) ? 'rank-top' : ''; 
+                const displayKeyword = highlightKeywords(item.keyword);
+
+                html += `
+                    <tr>
+                        <td class="td-rank ${rankClass}">${i + 1}</td>
+                        <td style="font-weight: 500; color: #1E293B;">${displayKeyword}</td>
+                        <td class="td-type">
+                            <span class="type-badge ${item.typeClass}">${item.typeName}</span>
+                        </td>
+                    </tr>
+                `;
+            }
+
+            tbody.innerHTML = html;
+            section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function downloadCSV() {
+            if (sortedResults.length === 0) {
+                alert('다운로드할 키워드 결과가 없습니다.');
+                return;
+            }
+
+            const BOM = "\uFEFF";
+            let csvContent = "순위,최적화 키워드,조합 유형,정렬 점수\n";
+            
+            sortedResults.forEach((item, index) => {
+                const escapedKeyword = item.keyword.replace(/"/g, '""');
+                csvContent += `${index + 1},"${escapedKeyword}","${item.typeName}",${item.score}\n`;
+            });
+
+            const blob = new Blob([BOM + csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement("a");
+            
+            const now = new Date();
+            const dateString = `${now.getFullYear()}${(now.getMonth()+1).toString().padStart(2, '0')}${now.getDate().toString().padStart(2, '0')}`;
+            const fileName = `키워드추출결과_WhiteTheme_${dateString}.csv`;
+
+            if (navigator.msSaveBlob) {
+                navigator.msSaveBlob(blob, fileName);
+            } else {
+                const url = URL.createObjectURL(blob);
+                link.setAttribute("href", url);
+                link.setAttribute("download", fileName);
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                URL.revokeObjectURL(url);
+            }
+        }
+    </script>
+</body>
+</html>
